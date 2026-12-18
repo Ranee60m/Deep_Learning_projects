@@ -77,6 +77,14 @@ The model recognized **86.08% of positive reviews** and **77.84% of negative rev
   <img src="assets/confusion.png" width="500" alt="Confusion matrix with 1946 true negatives, 554 false positives, 348 false negatives and 2152 true positives">
 </p>
 
+## Inference on Custom Reviews
+
+After training, I tested the model on manually written
+movie reviews to explore how it handles positive,
+negative, negated, and mixed sentiments.
+
+![Model Predictions](assets/custom-predictions.webp)
+
 ## Limitations and next experiment
 
 Keeping the last 150 tokens can discard an opinion expressed at the start. Even within that window, a Vanilla RNN can struggle to retain earlier context.

@@ -1,2 +1,2 @@
 # Deep_Learning_projects
-A collection of hands-on deep learning projects exploring CV&amp; NLPusing PyTorch, with documented architectures, experiments, visualizations, and model performance comparisons.
+A collection of hands-on deep learning projects exploring Computer Vision and NLP using PyTorch, featuring model architectures, experiments, visualizations, and performance comparisons.

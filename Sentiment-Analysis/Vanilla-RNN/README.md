@@ -85,7 +85,7 @@ The next experiment will compare this baseline with **LSTM** and **GRU** in sepa
 
 ## Run on Kaggle
 
-1. Import [RNN.ipynb](RNN.ipynb) into Kaggle and attach the [IMDb dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) as input.
+1. Import [RNN.ipynb](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) into Kaggle and attach the [IMDb dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) as input.
 2. Check that `IMDB Dataset.csv` is available under `/kaggle/input`. Enable a GPU for faster training.
 3. Run the cells in order. The full training loop starts with fresh weights after the single-batch demonstration.
 4. Edit the example reviews and rerun the prediction cell to try your own text.

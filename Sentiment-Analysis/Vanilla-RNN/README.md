@@ -10,7 +10,7 @@ Can a recurrent network capture the sentiment of an entire review in 64 numbers?
 
 ![A movie review passes through word embeddings and a 64-unit RNN. The model gives it a positive score of 93.27%.](assets/vanilla-rnn.png)
 
-[Open the notebook](RNN.ipynb) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
+[Open the notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
 
 ## One review, one prediction
 

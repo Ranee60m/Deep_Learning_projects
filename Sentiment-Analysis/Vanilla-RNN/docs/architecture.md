@@ -1,8 +1,16 @@
-# Architecture
+# Inside SentimentRNN
 
 [Project overview](../README.md) · [PyTorch notebook](../imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb)
 
 How does a batch of 64 movie reviews become 64 predictions? `SentimentRNN` reads up to 150 tokens per review and returns one raw score (logit) for each review.
+
+## Before the forward pass
+
+The notebook removes duplicate cleaned reviews before the [stratified split](../README.md#why-the-split-changed). It uses only the 39,661 training reviews to assign word IDs. Each example contains the last 150 token IDs, with padding on the right if needed, and a valid length. The notebook checks for shared cleaned texts and shared ID sequences across splits.
+
+The network itself is unchanged. For a batch size of 64, one training epoch has 619 full batches and a final batch of 45 reviews. The diagram shows a full batch.
+
+## From token IDs to logits
 
 ```mermaid
 flowchart TD
@@ -26,6 +34,8 @@ flowchart TD
     class E,R,F layer
     class S,A readout
 ```
+
+[Open the diagram as a PNG](../assets/mermaid-diagram.png)
 
 ## The three layers in `__init__()`
 
@@ -55,7 +65,7 @@ The linear layer produces a tensor of shape `[batch, 1]`. Calling `squeeze(1)` r
 ## Training and prediction
 
 - **Training** uses the raw logits with `BCEWithLogitsLoss`. The loss handles sigmoid internally. Gradients flow back through time, then the training loop clips their norm to 1.0 before the Adam update.
-- **Prediction** applies `torch.sigmoid` outside the class. The example above scored **16.35%** positive, so the prediction was **Negative**.
+- **Prediction** applies `torch.sigmoid` outside the class. The checkpoint with the lowest validation loss came from epoch 5. With these weights, the example above scored **25.97%** positive, so the prediction was **Negative**.
 
 <details>
 <summary>View the complete SentimentRNN class from the notebook</summary>
@@ -100,4 +110,3 @@ class SentimentRNN(nn.Module):
 ```
 
 </details>
-

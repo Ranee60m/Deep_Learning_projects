@@ -68,7 +68,14 @@ The last example shows a limitation of assigning one label to an entire review. 
 
 ## Comparing experiments
 
-The [Vanilla RNN](../Vanilla-RNN/) used the original split. Removing duplicates changed which reviews were tested. A fair comparison requires retraining the RNN on this same split before comparing scores.
+The [Vanilla RNN](../Vanilla-RNN/) and LSTM now use the same cleaned reviews, stratified split, training vocabulary and 150-token limit. Both runs selected the checkpoint with the lowest validation loss.
+
+| Model | Test accuracy | False positives | False negatives | Total errors |
+| --- | ---: | ---: | ---: | ---: |
+| Vanilla RNN | 79.71% | 541 | 465 | 1,006 |
+| LSTM | 86.71% | 295 | 364 | 659 |
+
+The LSTM made **347 fewer errors** on these 4,958 reviews. Most of the difference came from fewer negative reviews classified as positive (246 fewer). These results describe one run per model.
 
 ## Run on Kaggle
 
@@ -77,4 +84,3 @@ The [Vanilla RNN](../Vanilla-RNN/) used the original split. Removing duplicates 
 3. Edit the custom reviews to try new examples. The final cell saves the selected weights, vocabulary and dimensions to `/kaggle/working/sentiment_lstm.pt`.
 
 [Back to Deep Learning Projects](../../README.md)
-

@@ -83,4 +83,4 @@ The LSTM made **347 fewer errors** on these 4,958 reviews. Most of the differenc
 2. Enable a GPU for faster training and run the cells in order. The recorded run used PyTorch 2.11.0 with CUDA.
 3. Edit the custom reviews to try new examples. The final cell saves the selected weights, vocabulary and dimensions to `/kaggle/working/sentiment_lstm.pt`.
 
-[Back to Deep Learning Projects](../../README.md)
+[Compare Vanilla RNN, LSTM and GRU](../README.md) · [Back to Deep Learning Projects](../../README.md)

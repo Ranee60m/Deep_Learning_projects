@@ -13,14 +13,15 @@
 
 ## IMDb sentiment analysis
 
-I trained two recurrent networks on the same 39,661 movie reviews and selected their checkpoints using 4,958 validation reviews. Both experiments use a vocabulary built from training reviews only. Removing 423 duplicate rows before splitting left 49,577 distinct cleaned reviews.
+I trained three recurrent networks to classify English movie reviews. After removing 423 duplicate rows, I used the same 39,661 training, 4,958 validation and 4,958 test reviews for every experiment.
 
 | Model | Selected epoch | Correct on the same test set | Test accuracy | Test loss |
 | --- | ---: | ---: | ---: | ---: |
 | [Vanilla RNN](Sentiment-Analysis/Vanilla-RNN/) | 5 | 3,952 / 4,958 | 79.71% | 0.4623 |
 | [LSTM](Sentiment-Analysis/LSTM/) | 3 | 4,299 / 4,958 | 86.71% | 0.3316 |
+| [GRU](Sentiment-Analysis/GRU/) | 3 | **4,324 / 4,958** | **87.21%** | **0.3053** |
 
-The LSTM made **347 fewer errors** in these runs. [See how the reviews were split and checked for overlap](Sentiment-Analysis/Vanilla-RNN/README.md#why-the-split-changed).
+The GRU made **25 fewer errors** than the LSTM overall. The LSTM identified **158 more negative reviews** correctly. [Compare the three models, their learning curves and their errors](Sentiment-Analysis/README.md).
 
 ## Development Environment
 

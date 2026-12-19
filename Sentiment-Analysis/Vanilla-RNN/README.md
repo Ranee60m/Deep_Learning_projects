@@ -10,7 +10,7 @@ Can a recurrent network capture the sentiment of an entire movie review in 64 nu
 
 ![The RNN reads nine tokens and assigns one example a positive score of 84.75%.](assets/vanilla-rnn.png)
 
-[Open the notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) · [Explore the architecture](docs/architecture.md) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
+[Open on Kaggle](https://www.kaggle.com/code/raneemababneh/imdb-movie-review-sentiment-analysis-rnn-pytorch) · [View the notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) · [Explore the architecture](docs/architecture.md) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
 
 ## Why the split changed
 
@@ -97,4 +97,4 @@ python export_figures.py
 
 The [exporter](export_figures.py) copies the training curves and confusion matrix and draws both example graphics from the saved predictions. It reads the notebook without running it. Update the written results and badges separately if the numbers change.
 
-[Back to Deep Learning Projects](../../README.md)
+[Compare Vanilla RNN, LSTM and GRU](../README.md) · [Back to Deep Learning Projects](../../README.md)

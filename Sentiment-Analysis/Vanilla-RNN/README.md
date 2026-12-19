@@ -3,101 +3,98 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
 ![Kaggle](https://img.shields.io/badge/Kaggle-087CAB?logo=kaggle&logoColor=white)
-![50,000 reviews](https://img.shields.io/badge/IMDb-50K_reviews-132840)
-![Test accuracy 81.96 percent](https://img.shields.io/badge/Test_accuracy-81.96%25-087568)
+![49,577 unique cleaned reviews](https://img.shields.io/badge/IMDb-49%2C577_reviews-132840)
+![Test accuracy 79.71 percent](https://img.shields.io/badge/Test_accuracy-79.71%25-087568)
 
-Can a recurrent network capture the sentiment of an entire review in 64 numbers? This PyTorch model classified **4,098 of 5,000 test reviews correctly**.
+Can a recurrent network capture the sentiment of an entire movie review in 64 numbers? This PyTorch model correctly classified **3,952 of 4,958 test reviews (79.71%)** after I removed duplicate reviews before splitting the data.
 
-![A movie review passes through word embeddings and a 64-unit RNN. The model gives it a positive score of 93.27%.](assets/vanilla-rnn.png)
+![The RNN reads nine tokens and assigns one example a positive score of 84.75%.](assets/vanilla-rnn.png)
 
-[Open the notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) · [Explore Architecture](docs/architecture.md) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
+[Open the notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) · [Explore the architecture](docs/architecture.md) · [View results](#results) · [Run on Kaggle](#run-on-kaggle)
 
-## One review, one prediction
+## Why the split changed
 
-The model reads an English movie review one word at a time and predicts whether the overall opinion is positive or negative. The diagram shows a single prediction. The **93.27%** score belongs to that review, while **81.96%** measures accuracy across the test set.
+The [IMDb dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) starts with 25,000 positive and 25,000 negative reviews. Recreating the [original split](https://github.com/Ranee60m/Deep_Learning_projects/blob/d180c7b5adb679408d8e768b415ef8a9f3032d06/Sentiment-Analysis/Vanilla-RNN/imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) revealed **69 cleaned reviews shared by training and test**. Seeing the same text during training can make an evaluation overly optimistic.
 
-| Review | Positive score | Prediction |
-| --- | ---: | --- |
-| This movie was amazing and I loved every moment. | 93.27% | Positive |
-| The movie was boring and the acting was terrible. | 3.04% | Negative |
-| I did not like this movie at all. | 16.35% | Negative |
-| The beginning was boring but the ending was amazing. | 43.51% | Negative |
+I lowercased the text, removed HTML and punctuation except apostrophes, and normalized whitespace. There were **418** extra rows by raw text and **423** by cleaned text. No cleaned review had conflicting labels. I kept one copy per cleaned review, then made a stratified 80/10/10 split with seed 42.
 
-The last review contains both criticism and praise. Its score falls below the 50% decision threshold, so the model returns *Negative*. The binary label leaves out how the viewer felt about each part of the film.
+| Split | Negative | Positive | Total |
+| --- | ---: | ---: | ---: |
+| Training | 19,757 | 19,904 | 39,661 |
+| Validation | 2,469 | 2,489 | 4,958 |
+| Test | 2,470 | 2,488 | 4,958 |
+| **Total** | **24,696** | **24,881** | **49,577** |
 
-## Dataset and preprocessing
+The notebook checks all three pairs of splits twice. **Zero full cleaned reviews and zero encoded sequences crossed split boundaries.** The second check matters because different reviews can end with the same 150 tokens or contain words mapped to the same unknown token. These checks cannot detect paraphrases.
 
-The [IMDb dataset on Kaggle](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) contains 25,000 positive and 25,000 negative reviews. A stratified split keeps both classes equally represented in training (80%), validation (10%) and testing (10%).
+## How the model reads a review
 
-1. Lowercase the text, remove HTML and most punctuation, and keep apostrophes in contractions.
-2. Split on whitespace. Encode negative as `0` and positive as `1`.
-3. Build a vocabulary from **training reviews only**. Reserve two of the 10,000 entries for padding and unknown words.
-4. Keep the last 150 tokens of long reviews. Pad shorter ones on the right and record their valid lengths.
+1. Split each review on whitespace. Build the 10,000-entry vocabulary from training reviews only, including `<PAD>` and `<UNK>`.
+2. Keep the last 150 tokens. Pad shorter reviews on the right and record their lengths.
+3. Map each word ID to a 100-dimensional embedding. Use a single tanh RNN layer to update 64 hidden values per token.
+4. Select the hidden state at the last real token. A linear layer maps it to one logit. At inference, a sigmoid score of 0.5 or higher predicts positive.
 
-## Model architecture
-
-| Stage | PyTorch operation | Role |
-| --- | --- | --- |
-| Embedding | `nn.Embedding(10000, 100, padding_idx=0)` | Learn a 100-value vector for each word ID. |
-| Recurrence | `nn.RNN(100, 64, batch_first=True)` | Update 64 hidden values using the current word and previous state with tanh activation. |
-| Readout | `outputs[i, lengths[i] - 1]` | Select the state at the last real word in review i. |
-| Classifier | `nn.Linear(64, 1)` | Map that state to one logit per review. |
-| Prediction | `torch.sigmoid` | Convert the logit to a positive score. Scores of 0.5 or higher predict positive. |
-
-**Why track lengths?** The example in the diagram has nine words. After padding, it occupies 150 positions. The classifier reads the state at word nine, before the RNN processes the 141 padding positions.
+In the diagram, the model uses the state at **“moment”**, the ninth word. The remaining 141 positions contain padding. [See the tensor shapes and parameter counts](docs/architecture.md).
 
 ## Training
 
-The model learns through backpropagation through time. `BCEWithLogitsLoss` takes raw logits directly. The training loop clips the gradient norm before each Adam update to limit the effect of exploding gradients.
+I trained for five epochs with Adam, a learning rate of 0.001, batches of 64 and `BCEWithLogitsLoss`. The training loop clips the gradient norm to 1.0 before each update.
 
-| Setting | Value |
-| --- | --- |
-| Optimizer | Adam, learning rate 0.001 |
-| Batch size | 64 reviews |
-| Epochs | 5 |
-| Maximum gradient norm | 1.0 |
-| Split seed | 42 |
-| Model selection | Lowest validation loss |
+![Training and validation loss fall over five epochs. Validation accuracy peaks at epoch four.](assets/training.png)
 
-![Training and validation loss decline while accuracy rises over five epochs.](assets/training.png)
-
-Validation accuracy rose from **66.46% to 82.24%**. Epoch 5 had the lowest validation loss, so its weights were used for testing.
+Validation accuracy peaked at **80.82% in epoch 4**. Validation loss continued to fall from 0.4517 to **0.4486 in epoch 5**. I selected the checkpoint with the lowest validation loss, so the results below use epoch 5.
 
 ## Results
 
-| Split | Reviews | Accuracy | Loss |
-| --- | ---: | ---: | ---: |
-| Training, epoch 5 | 40,000 | 84.00% | 0.3888 |
-| Validation | 5,000 | 82.24% | 0.4248 |
-| **Test** | **5,000** | **81.96%** | **0.4303** |
+| Split | Accuracy | Loss |
+| --- | ---: | ---: |
+| Training during epoch 5 | 83.98% | 0.3883 |
+| Validation at epoch 5 | 80.44% | 0.4486 |
+| **Test** | **79.71%** | **0.4623** |
 
-The model recognized **86.08% of positive reviews** and **77.84% of negative reviews**. Of its 902 errors, 554 were negative reviews classified as positive and 348 were positive reviews classified as negative.
+The model recognized **78.10% of negative reviews** and **81.31% of positive reviews**. It made 1,006 errors, predicting positive for 541 negative reviews and negative for 465 positive reviews.
 
 <p align="center">
-  <img src="assets/confusion.png" width="500" alt="Confusion matrix with 1946 true negatives, 554 false positives, 348 false negatives and 2152 true positives">
+  <img src="assets/confusion.png" width="480" alt="Test confusion matrix with 1,929 true negatives, 541 false positives, 465 false negatives and 2,023 true positives">
 </p>
 
-## Inference on Custom Reviews
+The [LSTM](../LSTM/) scored **86.71%** on the same 4,958 test reviews. It made 347 fewer errors, a difference of **7.00 percentage points** in accuracy. The earlier RNN used a different test set, so the change in its score cannot be attributed to deduplication alone.
 
-After training, I tested the model on manually written
-movie reviews to explore how it handles positive,
-negative, negated, and mixed sentiments.
+## Inference on custom reviews
 
-![Model Predictions](assets/custom-predictions.webp)
+The model gave “This movie was amazing and I loved every moment.” an **84.75% positive score**. That number describes one review. Test accuracy measures how often predictions match labels across the whole test set.
 
-## Limitations and next experiment
+![Positive scores for five custom reviews, with a dashed line at the 50% decision threshold.](assets/custom-predictions.webp)
 
-Keeping the last 150 tokens can discard an opinion expressed at the start. Even within that window, a Vanilla RNN can struggle to retain earlier context.
+<details>
+<summary>Read the five examples as a table</summary>
 
-The next experiment will compare this baseline with **LSTM** and **GRU** in separate notebooks. First, check for duplicate reviews across splits. If the split changes, retrain all three models on the same data. Compare accuracy and class recall by review length to see where the models differ.
+| Review | Positive score | Prediction |
+| --- | ---: | --- |
+| This movie was amazing and I loved every moment. | 84.75% | Positive |
+| The movie was boring and the acting was terrible. | 6.81% | Negative |
+| I did not like this movie at all. | 25.97% | Negative |
+| The story was beautiful and the actors were excellent. | 89.70% | Positive |
+| The beginning was boring but the ending was amazing. | 63.34% | Positive |
+
+</details>
+
+The last review criticizes the beginning and praises the ending. A single positive label hides that distinction. For longer reviews, keeping only the last 150 tokens can also discard the opening opinion.
 
 ## Run on Kaggle
 
-1. Import [RNN.ipynb](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) into Kaggle and attach the [IMDb dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) as input.
-2. Check that `IMDB Dataset.csv` is available under `/kaggle/input`. Enable a GPU for faster training.
-3. Run the cells in order. The full training loop starts with fresh weights after the single-batch demonstration.
-4. Edit the example reviews and rerun the prediction cell to try your own text.
+1. Import the [notebook](imdb-movie-review-sentiment-analysis-rnn-pytorch.ipynb) and attach the [IMDb dataset](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews) with **Add Input**. Keep a single copy of `IMDB Dataset.csv` under `/kaggle/input`.
+2. Run the cells in order. The full training loop starts with fresh weights after the single-batch demonstration. The recorded run used PyTorch 2.11.0 with CUDA. Results can vary by device.
+3. Edit the five examples to try your own reviews. The final code cell saves the selected weights, vocabulary and dimensions to `/kaggle/working/sentiment_rnn.pt`.
 
-The final cell saves the model weights, vocabulary and dimensions to `/kaggle/working/sentiment_rnn.pt`. The reported run used PyTorch 2.11.0 with CUDA. Results may vary across runs.
+### Refresh the figures after a new run
+
+Save the executed notebook with its outputs under the existing filename. Keep the five short example sentences and their printed format for the two prediction graphics. From this directory, run the following command with Matplotlib and a WebP-enabled Pillow installation.
+
+```bash
+python export_figures.py
+```
+
+The [exporter](export_figures.py) copies the training curves and confusion matrix and draws both example graphics from the saved predictions. It reads the notebook without running it. Update the written results and badges separately if the numbers change.
 
 [Back to Deep Learning Projects](../../README.md)

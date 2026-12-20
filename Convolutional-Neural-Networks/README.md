@@ -5,8 +5,8 @@ convolutional neural network architectures using PyTorch.
 
 ## Projects
 
-| Project | Models | Status |
-|---------|--------|--------|
+| Project | Models |
+|---------|--------|
 | [Animal Face Classification](Animal-Face-Classification/) | Custom CNN | Completed |
 | MNIST Classification | Basic CNN | Coming Soon |
 

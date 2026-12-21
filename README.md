@@ -17,6 +17,20 @@ I trained a [custom CNN](Convolutional-Neural-Networks/Animal-Face-Classificatio
 
 [View the animal face classification experiments](Convolutional-Neural-Networks/Animal-Face-Classification/)
 
+## Handwritten Digit Recognition · MNIST
+
+I trained a [Basic CNN](Convolutional-Neural-Networks/MNIST-Classification/Basic-CNN/)
+using PyTorch to classify handwritten digits from 0 to 9.
+
+The model achieved **98.89% test accuracy**, correctly
+classifying **9,889 out of 10,000** test images.
+
+The experiment includes feature map visualization,
+learning curves, confusion matrix analysis and
+confidence-based error analysis.
+
+[Explore MNIST classification experiments](Convolutional-Neural-Networks/MNIST-Classification/)
+
 ## IMDb sentiment analysis
 
 I trained three recurrent networks to classify English movie reviews. After removing 423 duplicate rows, I used the same 39,661 training, 4,958 validation and 4,958 test reviews for every experiment.

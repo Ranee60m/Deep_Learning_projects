@@ -5,10 +5,10 @@ convolutional neural network architectures using PyTorch.
 
 ## Projects
 
-| Project | Models |
-|---------|--------|
-| [Animal Face Classification](Animal-Face-Classification/) | Custom CNN | Completed |
-| MNIST Classification | Basic CNN | Coming Soon |
+| Project | Models | Test Accuracy |
+|---------|--------|---------------|
+| [Animal Face Classification](Animal-Face-Classification/) | Custom CNN | 95.60% |
+| [MNIST Classification](MNIST-Classification/) | Basic CNN | 98.89% |
 
 ## Architectures
 

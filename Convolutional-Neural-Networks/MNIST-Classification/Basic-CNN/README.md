@@ -25,12 +25,12 @@ using PyTorch for handwritten digit recognition.
 
 | Metric | Value |
 |--------|-------|
-| Test Accuracy | 98.87% |
-| Macro F1-Score | 98.86% |
+| Test Accuracy | 98.89% |
+| Macro F1-Score | 98.88% |
 | Best Epoch | 2 |
 | Trainable Parameters | 1,199,882 |
-| Correct Predictions | 9,887 |
-| Misclassified Images | 113 |
+| Correct Predictions | 9,889 |
+| Misclassified Images | 111 |
 
 ## Analysis and Visualization
 
